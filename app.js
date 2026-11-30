@@ -179,14 +179,37 @@ loader.load(
     const model = gltf.scene;
     const materials = {};
 
+    const ivoryMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd8cbb7,
+      roughness: 0.82,
+      metalness: 0.0,
+      side: THREE.DoubleSide
+    });
+
     scene.add(model);
+    
+    const savedMaterials = new Map();
+let useIvory = true;
+
+function applyMaterial() {
+  savedMaterials.forEach((originalMaterial, mesh) => {
+    mesh.material = useIvory
+      ? ivoryMaterial
+      : originalMaterial;
+  });
+}
 
     // Display vocal tract as wireframe
     model.traverse((child) => {
-      if (child.isMesh && child.material) {
-       materials[child.material.name] = child.material;
+      if (
+        child.isMesh &&
+        child.material?.name === 'Material.001'
+      ) {
+        savedMaterials.set(child, child.material);
       }
     });
+
+    applyMaterial();
 
     // Calculate model dimensions
     const box = new THREE.Box3().setFromObject(model);
