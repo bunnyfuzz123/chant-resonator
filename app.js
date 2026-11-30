@@ -24,39 +24,57 @@ let deformMesh = null;
 let originalPositions = null;
 let deformationLevel = 0;
 let chantFrames = [];
-let preview = false;
-const CHANT_FILE = 'F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav';
+const CHANTS = [
+  { label: 'Green Tara — Drukmo Gyal', file: 'F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav', data: 'data/formants_timestamped_drukmo.csv', timed: true },
+  { label: 'Prajnaparamita', file: 'F-Bud-Prajnaparamita_Mantra.wav', data: 'data/formants_prajnaparamita.csv', timed: false },
+  { label: 'Shakyamuni', file: 'F-Bud-Shakyamuni_mantra-v2.wav', data: 'data/formants_shakyamuni.csv', timed: false }
+];
+let selectedChant = CHANTS[0];
+let loadToken = 0;
 
-// Artistic mapping, not an anatomical reconstruction.
-fetch('data/formants_timestamped_drukmo.csv')
-  .then(r => { if (!r.ok) throw new Error('Formant CSV not found'); return r.text(); })
-  .then(text => {
-    const rows = text.trim().split(/\r?\n/);
-    const header = rows.shift().split(',').map(s => s.trim());
-    const ti = header.indexOf('time_s');
+async function loadChantData(chant) {
+  const token = ++loadToken;
+  chantFrames = [];
+  try {
+    const response = await fetch(chant.data);
+    if (!response.ok) throw new Error(`Missing ${chant.data}`);
+    const lines = (await response.text()).trim().split(/\r?\n/);
+    const header = lines.shift().split(',').map(s => s.trim());
+    const xi = header.indexOf(chant.timed ? 'time_s' : 'progress');
     const fi = header.indexOf('f1_hz');
     const si = header.indexOf('f2_hz');
-    if ([ti, fi, si].includes(-1)) throw new Error('Expected time_s, f1_hz, f2_hz');
-    chantFrames = rows.map(line => {
-      const cells = line.split(',');
-      return { t: +cells[ti], f1: +cells[fi], f2: +cells[si] };
-    }).filter(p => Number.isFinite(p.t) && Number.isFinite(p.f1) && Number.isFinite(p.f2))
-      .sort((a,b) => a.t - b.t);
-    console.log(`Deformation: loaded ${chantFrames.length} timed formant estimates`);
-  })
-  .catch(err => console.warn('Deformation data unavailable:', err));
+    if ([xi,fi,si].includes(-1)) throw new Error('Unexpected formant columns');
+    const frames = lines.map(line => {
+      const c = line.split(',');
+      return { x: +c[xi], f1: +c[fi], f2: +c[si] };
+    }).filter(p => Number.isFinite(p.x) && Number.isFinite(p.f1) && Number.isFinite(p.f2));
+    if (token !== loadToken) return;
+    chantFrames = frames;
+    console.log(`${chant.label}: ${frames.length} formant frames loaded`);
+  } catch (error) {
+    if (token === loadToken) console.error('Formant loading failed:', error);
+  }
+}
 
-function formantsAt(t) {
-  if (!chantFrames.length || t < chantFrames[0].t || t > chantFrames[chantFrames.length - 1].t) return null;
+function formantsAt(audioElement) {
+  if (!chantFrames.length) return null;
+  const duration = audioElement.duration;
+  if (!Number.isFinite(duration) || duration <= 0) return null;
+  const x = selectedChant.timed
+    ? audioElement.currentTime
+    : audioElement.currentTime / duration;
+  if (x < chantFrames[0].x || x > chantFrames[chantFrames.length - 1].x) return null;
   let lo = 0, hi = chantFrames.length - 1;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (chantFrames[mid].t < t) lo = mid + 1; else hi = mid;
+    if (chantFrames[mid].x < x) lo = mid + 1; else hi = mid;
   }
-  const b = chantFrames[lo], a = chantFrames[Math.max(0, lo - 1)];
-  const mix = a === b ? 0 : THREE.MathUtils.clamp((t-a.t)/(b.t-a.t),0,1);
+  const b = chantFrames[lo], a = chantFrames[Math.max(0,lo-1)];
+  const mix = a === b ? 0 : THREE.MathUtils.clamp((x-a.x)/(b.x-a.x),0,1);
   return { f1: THREE.MathUtils.lerp(a.f1,b.f1,mix), f2: THREE.MathUtils.lerp(a.f2,b.f2,mix) };
 }
+
+loadChantData(selectedChant);
 
 // A reversible CPU vertex deformation of the non-hair mesh.
 // The soft mouth-region mask avoids deforming the entire throat.
@@ -188,29 +206,6 @@ loader.load(
 
     scene.add(model);
     
-    const savedMaterials = new Map();
-let useIvory = true;
-
-function applyMaterial() {
-  savedMaterials.forEach((originalMaterial, mesh) => {
-    mesh.material = useIvory
-      ? ivoryMaterial
-      : originalMaterial;
-  });
-}
-
-    // Display vocal tract as wireframe
-    model.traverse((child) => {
-      if (
-        child.isMesh &&
-        child.material?.name === 'Material.001'
-      ) {
-        savedMaterials.set(child, child.material);
-      }
-    });
-
-    applyMaterial();
-
     // Calculate model dimensions
     const box = new THREE.Box3().setFromObject(model);
 
@@ -260,6 +255,7 @@ function applyMaterial() {
         deformMesh.geometry = child.geometry.clone();
         deformMesh.geometry.computeBoundingBox();
         originalPositions = deformMesh.geometry.attributes.position.array.slice();
+        deformMesh.material = ivoryMaterial;
       }
     });
     console.log('Vocal tract loaded successfully', deformMesh ? '(deformable mesh ready)' : '(no deformable mesh found)');
@@ -284,28 +280,51 @@ function applyMaterial() {
 
 const audio = document.getElementById('chant-audio');
 
-document.querySelectorAll('.chant-btn').forEach(
-  button => {
 
-    button.addEventListener('click', () => {
 
-      const src = button.dataset.src;
 
-      if (!src) {
-        console.log('Recording not connected yet');
-        return;
-      }
+document.querySelectorAll('.chant-btn').forEach(btn => {
 
-      audio.pause();
+  btn.addEventListener('click', () => {
 
-      audio.src = src;
+    const src = btn.dataset.src;
 
-      audio.play().catch(console.error);
+    if (!src) return;
 
+    // Find the corresponding chant configuration
+    const chant = CHANTS.find(c => src.endsWith(c.file));
+
+    if (!chant) {
+      console.warn('No matching chant data:', src);
+      return;
+    }
+
+    // Stop existing playback
+    audio.pause();
+    audio.currentTime = 0;
+
+    const explorerAudio = getChantAudio();
+
+    if (explorerAudio && explorerAudio !== audio) {
+      explorerAudio.pause();
+    }
+
+    // Switch acoustic dataset
+    selectedChant = chant;
+    loadChantData(chant);
+
+    // Play selected recording
+    audio.src = src;
+    audio.play().catch(console.error);
+
+    // Update active button appearance
+    document.querySelectorAll('.chant-btn').forEach(button => {
+      button.classList.toggle('active', button === btn);
     });
 
-  }
-);
+  });
+
+});
 
 document.getElementById('stop-audio')
   .addEventListener('click', () => {
@@ -335,6 +354,11 @@ document.getElementById('enter-vowels')
 
   });
 
+  document.getElementById('enter-resonance')
+  .addEventListener('click', () => {
+    audio.pause();
+    openChantCharts();
+  });
 
 // ========================================
 // RESIZE
@@ -356,23 +380,6 @@ window.addEventListener('resize', () => {
 
 
 // ========================================
-// QUICK PROTOTYPE CONTROL
-// ========================================
-const testButton = document.createElement('button');
-testButton.textContent = 'TEST DEFORMATION: OFF';
-testButton.title = 'Preview movement without playing audio';
-Object.assign(testButton.style, {
-  position:'fixed', right:'18px', bottom:'18px', zIndex:'9999',
-  padding:'10px 14px', background:'#222', color:'#fff',
-  border:'1px solid #777', cursor:'pointer', font:'12px monospace'
-});
-testButton.addEventListener('click', () => {
-  preview = !preview;
-  testButton.textContent = `TEST DEFORMATION: ${preview ? 'ON' : 'OFF'}`;
-});
-document.body.appendChild(testButton);
-
-// ========================================
 // RENDER LOOP
 // ========================================
 
@@ -384,24 +391,19 @@ function animate() {
 
   const delta = clock.getDelta();
 
-  // Slow, continuous rotation
+  // Slow, continuous rotationlis
   if (modelGroup) {
-    modelGroup.rotation.y += delta * 0.035;
+    modelGroup.rotation.y += delta * 0.0075;
   }
 
-  // Prefer the explorer's audio when its chant view is playing.
-  // Otherwise use the landing-page audio if it is the Green Tara recording.
   const explorerAudio = getChantAudio();
-  const landingIsChant = audio.currentSrc.includes(CHANT_FILE);
-  const activeAudio = explorerAudio && !explorerAudio.paused && !explorerAudio.ended
-    ? explorerAudio
-    : (landingIsChant && !audio.paused && !audio.ended ? audio : null);
-  const point = activeAudio ? formantsAt(activeAudio.currentTime) : null;
+  const explorerPlaying = selectedChant === CHANTS[0] &&
+    explorerAudio && !explorerAudio.paused && !explorerAudio.ended;
+  const activeAudio = explorerPlaying ? explorerAudio :
+    (!audio.paused && !audio.ended ? audio : null);
+  const point = activeAudio ? formantsAt(activeAudio) : null;
   let targetOpen = 0, targetForward = 0;
-  if (preview) {
-    targetOpen = 0.55 + 0.45 * Math.sin(clock.elapsedTime * 4);
-    targetForward = Math.sin(clock.elapsedTime * 2.3);
-  } else if (point) {
+  if (point) {
     targetOpen = THREE.MathUtils.clamp((point.f1 - 250) / 650, 0, 1);
     targetForward = THREE.MathUtils.clamp((point.f2 - 1500) / 1100, -1, 1);
   }
