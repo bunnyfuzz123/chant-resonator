@@ -6,10 +6,13 @@ import { OrbitControls } from
 import { GLTFLoader } from
   'three/addons/loaders/GLTFLoader.js';
 
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
 import {
   initVowelExplorer,
   setVowelExplorerVisible,
-  getChantAudio
+  getChantAudio,
+  openChantCharts
 } from './vowel-explorer.js';
 
 
@@ -114,6 +117,25 @@ const camera = new THREE.PerspectiveCamera(
   1000
 );
 
+new RGBELoader().load(
+  'assets/the_sky_is_on_fire_4k.hdr',
+
+  (texture) => {
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+
+    scene.environment = texture;
+    scene.environmentIntensity = 0.75;
+
+    console.log('HDR environment loaded!');
+  },
+
+  undefined,
+
+  (error) => {
+    console.error('HDR loading failed:', error);
+  }
+);
+
 const renderer = new THREE.WebGLRenderer({
   antialias: true
 });
@@ -122,6 +144,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 // renderer.toneMappingExposure = 1.0;
 
+renderer.toneMappingExposure = 0.40;
 renderer.setPixelRatio(
   Math.min(window.devicePixelRatio, 2)
 );
@@ -134,6 +157,8 @@ renderer.setSize(
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 container.appendChild(renderer.domElement);
+
+
 
 
 // ========================================
@@ -158,30 +183,44 @@ controls.maxDistance = 500;
 // LIGHTING
 // ========================================
 
+// ========================================
+// LIGHTING
+// ========================================
+
+// Very subtle ambient fill
 const ambient = new THREE.AmbientLight(
   0xffffff,
-  1.8
+  0.55
 );
-
 scene.add(ambient);
 
+// Warm key light — defines the sculpture's form
 const keyLight = new THREE.DirectionalLight(
-  0xffffff,
-  2
+  0xffdfb8,
+  3.5
 );
-
-keyLight.position.set(100, 150, 200);
+keyLight.position.set(5, 8, 10);
 scene.add(keyLight);
 
+// Cool, subdued fill light
 const fillLight = new THREE.DirectionalLight(
   0xb8d6e0,
-  2
+  0.65
 );
-
-fillLight.position.set(-100, 50, -100);
+fillLight.position.set(-5, 2, -8);
 scene.add(fillLight);
 
+// Frontal light to illuminate the photographic texture
+const frontLight = new THREE.DirectionalLight(
+  0xE97451,
+  5
+);
 
+frontLight.position.set(4, 2, 5);
+frontLight.target.position.set(0, 0, 0);
+
+scene.add(frontLight);
+scene.add(frontLight.target);
 // ========================================
 // LOAD VOCAL TRACT
 // ========================================
@@ -198,11 +237,11 @@ loader.load(
     const materials = {};
 
     const ivoryMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd8cbb7,
-      roughness: 0.82,
-      metalness: 0.0,
-      side: THREE.DoubleSide
-    });
+  color: 0xd8cbb7,
+  roughness: 0.82,
+  metalness: 0,
+  side: THREE.DoubleSide
+});
 
     scene.add(model);
     
@@ -255,7 +294,7 @@ loader.load(
         deformMesh.geometry = child.geometry.clone();
         deformMesh.geometry.computeBoundingBox();
         originalPositions = deformMesh.geometry.attributes.position.array.slice();
-        deformMesh.material = ivoryMaterial;
+        // deformMesh.material = ivoryMaterial;
       }
     });
     console.log('Vocal tract loaded successfully', deformMesh ? '(deformable mesh ready)' : '(no deformable mesh found)');

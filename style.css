@@ -109,12 +109,13 @@ button { cursor: pointer; }
 #enter-vowels {
   margin-top: 40px;
   border-color: #111;
-  background: #111;
-  color: #fff;
+  /* background: #111; */
+  /* color: #fff; */
+  padding: 10px;
   text-align: center;
 }
 
-#enter-vowels:hover { background: #444; }
+#enter-vowels:hover { background: #9f6666; }
 
 .hud-footer {
   position: fixed;
@@ -150,7 +151,7 @@ button { cursor: pointer; }
   padding: 36px 48px;
   border: 1px solid #8a7652;
   border-radius: 9px;
-  background: rgba(255,255,255,.6) !important;
+  background: rgba(255,255,255) !important;
   color: #111;
   box-shadow: 0 12px 45px rgba(0,0,0,.22);
   opacity: 0;
@@ -206,8 +207,8 @@ button { cursor: pointer; }
 .vowel-bottom button {
   padding: 10px 14px;
   border: 1px solid #777;
-  background: #292820;
-  color: #f4f2ed;
+  /* background: #292820; */
+  /* color: #f4f2ed; */
   font-size: 13px;
 }
 

@@ -367,7 +367,7 @@ if (isChant) {
 
   panel.querySelector('#explorer-note').textContent =
     isChant
-      ? 'Frame order is assumed chronological; normalized frame position is not verified audio time. Measurements are estimates.'
+      ? '**Frame order is assumed chronological; normalized frame position is not verified audio time. Measurements are estimates.'
       : 'F2 increases left; F1 increases downward. SoundGen recordings are crossfaded.';
 
   readout.textContent = isChant
@@ -633,25 +633,25 @@ function draw() {
 
     for (const chant of selected) {
       g.fillStyle = chant.color;
-      g.globalAlpha = scatterSelection === 'all' ? 0.20 : 0.48;
+      g.globalAlpha = scatterSelection === 'all' ? 0.30 : 0.65;
       for (const p of chant.points) {
         const x = px(p.f2), y = py(p.f1);
         if (x >= B.l && x <= B.r && y >= B.t && y <= B.b) {
-          g.fillRect(x - 1, y - 1, 2, 2);
+          g.fillRect(x - 1.75, y - 1.75, 3.5, 3.5);        
         }
       }
       g.globalAlpha = 1;
     }
 
     // Reference vowels remain visible over the distributions.
-    for (const [name, [f1, f2]] of Object.entries(VOWELS)) {
-      const x = px(f2), y = py(f1);
-      g.fillStyle = '#242a2b';
-      g.beginPath(); g.arc(x, y, 10, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fff';
-      g.font = 'bold 13px sans-serif';
-      g.fillText(name.toUpperCase(), x + 12, y - 8);
-    }
+    // for (const [name, [f1, f2]] of Object.entries(VOWELS)) {
+    //   const x = px(f2), y = py(f1);
+    //   g.fillStyle = '#242a2b';
+    //   g.beginPath(); g.arc(x, y, 10, 0, Math.PI * 2); g.fill();
+    //   g.fillStyle = '#fff';
+    //   g.font = 'bold 13px sans-serif';
+    //   g.fillText(name.toUpperCase(), x + 12, y - 8);
+    // }
 
     // Median markers use a distinct diamond shape, not another cloud.
     for (const chant of selected) {
