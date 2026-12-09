@@ -68,15 +68,23 @@ button { cursor: pointer; }
   letter-spacing: .15em;
 }
 
-.intro-panel, .chant-panel {
+.intro-panel {
   position: fixed;
   top: 40%;
+  left: 35px;
   transform: translateY(-50%);
   z-index: 10;
+  width: 220px;
 }
 
-.intro-panel { left: 35px; width: 220px; }
-.chant-panel { right: 35px; width: 230px; }
+.project-intro .chant-panel {
+  transform: none;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 24px;
+  position: relative;
+z-index: 10;
+}
 
 .intro-panel h2, .chant-panel h2 {
   margin: 0 0 20px;
@@ -95,16 +103,16 @@ button { cursor: pointer; }
 .chant-panel button {
   display: block;
   width: 100%;
-  margin-bottom: 10px;
-  padding: 12px;
+  margin-bottom: 8px;
+padding: 10px 12px;
+font-size: 12px;
   border: 1px solid var(--border);
   background: #fff;
   color: var(--text);
-  font-size: 1rem;
   text-align: left;
 }
 
-.chant-panel button:hover { background: #eee; }
+.chant-panel button:hover { background: #00c157; }
 
 #enter-vowels {
   margin-top: 40px;

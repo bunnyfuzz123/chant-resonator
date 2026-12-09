@@ -14,8 +14,28 @@
   <h2><br>VOCAL RESONANCE VISUALIZER</h2>
   <!-- <p class="project-deck">The vocal tract as a chamber of resonance.</p> -->
   <p class="project-summary">Buddhist devotional chants, explored through acoustic measurements and a speculative digital anatomy.</p>
-  <p class="project-hint">Drag to rotate the specimen · Scroll to zoom</p>
+
+  <div class="chant-panel">
+  <p class="eyebrow">LISTEN TO THE CHANTS</p>
+
+  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav">
+    ▶ GREEN TARA — DRUKMO GYAL
+  </button>
+
+  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Prajnaparamita_Mantra.wav">
+    ▶ PRAJNAPARAMITA
+  </button>
+
+  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Shakyamuni_mantra-v2.wav">
+    ▶ SHAKYAMUNI
+  </button>
+
+  <button id="stop-audio">■ STOP</button>
+</div>
+
 </header>
+
+<p class="project-hint">Drag to rotate the specimen · Scroll to zoom</p>
 
 <nav class="site-nav" aria-label="Explore the project">
   <button id="nav-about" type="button" data-section="about">ABOUT</button>
@@ -36,13 +56,7 @@
  <button class="panel-close" data-close-panel aria-label="Close">×</button>
  <p class="eyebrow">ANALYSIS</p><h2>Listen to the recordings</h2>
  <p>Choose a chant to hear its recording and activate the specimen. Compare their measured resonances in the charts.</p>
- <div class="chant-panel">
-  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav">▶ GREEN TARA — DRUKMO GYAL</button>
-  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Prajnaparamita_Mantra.wav">▶ PRAJNAPARAMITA</button>
-  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Shakyamuni_mantra-v2.wav">▶ SHAKYAMUNI</button>
-  <button id="stop-audio">■ STOP</button>
-  <button id="enter-resonance" class="primary-action">EXPLORE RESONANCE CHARTS →</button>
- </div>
+ 
  <p class="small-note">Formant estimates describe aspects of recorded sound. Two datasets use ordered frames rather than verified audio timestamps.</p>
 </aside>
 
@@ -82,6 +96,13 @@
   </div>
 
   <div id="vowel-visualization"></div>
+  <div id="sources and method">
+     Sources & Method
+
+    <p>The playable vowel space uses five vowel recordings (A, E, I, O, U) selected from the SoundGen research dataset.</p>
+
+    <p>Each vowel is positioned using approximate reference values for its first two formant frequencies (F1 and F2). Moving through the acoustic space crossfades between the five recordings, allowing listeners to explore transitions between vowel sounds. The visualization is an interpretive interface rather than a precise acoustic reconstruction.</p>
+  </div>
 </aside>
 
 <aside class="info-panel" data-panel="context" hidden>

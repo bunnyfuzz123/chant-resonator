@@ -19,8 +19,8 @@ const CHANT = 'audio/22050_norm/F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav';
 const DATA = 'data/formants_timestamped_drukmo.csv';
 
 const W = 650;
-const H = 390;
-const B = { l: 65, r: 610, t: 45, b: 345 };
+const H = 430;
+const B = { l: 110, r: 610, t: 45, b: 340 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const px = f2 => B.l + (3200 - f2) / 2800 * (B.r - B.l);
@@ -85,7 +85,7 @@ function drawComparisons() {
     {key:'f1', label:'F1 · OPENNESS', min:200, max:1000, y:50},
     {key:'f2', label:'F2 · FRONT / BACK', min:400, max:3200, y:207}
   ];
-  g.font = '11px monospace';
+  g.font = '11px';
   g.fillStyle = '#3b4447';
   g.fillText(chartMode === 'trajectory' ? 'FORMANT MOVEMENT · NORMALIZED FRAME POSITION' : 'FORMANT VARIABILITY · INTERQUARTILE RANGE (Hz)', 45, 22);
   const left=64, right=605, plotH=108;
@@ -133,7 +133,7 @@ function drawComparisons() {
     g.fillStyle=chant.color;
     g.fillRect(x,375,9,9);
     g.fillStyle='#3b4447';
-    g.font='10px monospace';
+    g.font='10px';
     g.fillText(chant.name,x+13,383);
   });
   if (readout) readout.textContent = comparisons.map(c=>`${c.name}: ${c.points.length} frames`).join(' · ');
@@ -289,67 +289,6 @@ function updateMode() {
   panel.querySelector('#scatter-views').style.display = isChant && chartMode === 'scatter' ? '' : 'none';
   panel.querySelectorAll('[data-chart]').forEach(b => b.style.opacity = b.dataset.chart === chartMode ? '1' : '.55');
   panel.querySelectorAll('[data-scatter]').forEach(b => b.style.opacity = b.dataset.scatter === scatterSelection ? '1' : '.55');
-
-  // const definition = panel.querySelector('#formant-definition');
-
-// if (isChant) {
-//       definition.innerHTML = `
-//         <p class="formant-lead">
-//           A chant is a movement through acoustic space.
-//         </p>
-
-//         <p>
-//           Compare estimated F1 and F2 formants from Green Tara,
-//           Prajnaparamita, and Shakyamuni recordings.
-//         </p>
-
-//         <p>
-//           Each point represents a moment of vocal resonance.
-//           As the recording plays, the highlighted point follows
-//           the changing relationship between F1 and F2.
-//         </p>
-//       `;
-//     } else {
-//       definition.innerHTML = `
-//         <p class="formant-lead">
-//           A vowel is not a fixed sound, but a configuration of resonance.
-//         </p>
-
-//         <p>
-//           As sound travels through the vocal tract, its shape amplifies
-//           certain frequencies. These resonances are called
-//           <strong>formants</strong>.
-//         </p>
-
-//         <p>
-//           F1 relates primarily to vowel openness, while F2 relates
-//           primarily to tongue position. Move through this acoustic
-//           space to blend five recorded vowel sounds.
-//         </p>
-//       `;
-//     }
-  // panel.querySelector('#explorer-title').textContent =
-  //   isChant ? 'CHANT RESONANCE' : 'PLAYABLE VOWEL SPACE';
-
-  // panel.querySelector('#explorer-subtitle').textContent =
-  //   isChant ? 'THREE VOCAL PERFORMANCES · F1 / F2' : 'F1 / F2 · SOUNDGEN';
-
-  // panel.querySelector('#explorer-instruction').textContent =
-  //   isChant
-  //     ? 'Compare resonance space, movement, and variability across three chants.'
-  //     : 'Press Start, then drag across the map to blend five vowel sounds.';
-
-  // panel.querySelector('#sound-start').style.display = isChant ? 'none' : '';
-  // panel.querySelector('#sound-stop').style.display = isChant ? 'none' : '';
-
-  // panel.querySelector('#explorer-note').textContent =
-  //   isChant
-  //     ? '**Frame order is assumed chronological; normalized frame position is not verified audio time. Measurements are estimates.'
-  //     : 'F2 increases left; F1 increases downward. SoundGen recordings are crossfaded.';
-
-  // readout.textContent = isChant
-  //   ? `${frames.length} measured frames`
-  //   : 'Move to explore';
 
   draw();
 }
@@ -547,55 +486,90 @@ function draw() {
   if (mode === 'chant' && chartMode !== 'scatter') { drawComparisons(); return; }
   g.fillStyle = '#ffffff';
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#556266';
+  g.strokeStyle = '#000000';
   g.strokeRect(B.l, B.t, B.r - B.l, B.b - B.t);
 
-  g.font = '14px monospace';
-  g.fillStyle = '#d74683';
+  // Axis headings
+  // AXES — restrained typography and generous spacing
 
-  g.fillText('F2 HIGH / FRONT ←', B.l, 25);
-  g.fillText('→ F2 LOW / BACK', 430, 25);
-  g.fillText('F1 (Hz) ↓ OPENNESS', B.l, H - 12);
-  
-  for (let f2 = 400; f2 <= 3200; f2 += 400) {
-    const x = px(f2);
+g.font = '12px Arial, sans-serif';
+g.fillStyle = '#2fff00';
+g.textAlign = 'center';
+g.textBaseline = 'middle';
 
-    g.strokeStyle = '#39474a';
-    g.beginPath();
-    g.moveTo(x, B.t);
-    g.lineTo(x, B.b);
-    g.stroke();
-  }
+// F2 — horizontal axis title, below the graph
+g.fillText(
+  'F2 (Hz)  ·  FRONT ← → BACK',
+  (B.l + B.r) / 2,
+  B.b + 68
+);
 
-  for (let f1 = 200; f1 <= 1000; f1 += 200) {
-    const y = py(f1);
+// F1 — vertical axis title, left of the graph
+g.save();
+g.translate(27, (B.t + B.b) / 2);
+g.rotate(-Math.PI / 2);
 
-    g.strokeStyle = '#39474a';
-    g.beginPath();
-    g.moveTo(B.l, y);
-    g.lineTo(B.r, y);
-    g.stroke();
+g.fillText(
+  'F1 (Hz)  ·  OPEN ↓ → CLOSED ↑',
+  0,
+  0
+);
 
-    g.fillStyle = '#aebabc';
-    g.font = '12px monospace';
-    g.fillText(f1, 20, y + 4);
-  }
+g.restore();
+
+// F2 gridlines and frequency ticks
+for (let f2 = 400; f2 <= 3200; f2 += 400) {
+  const x = px(f2);
+
+  g.strokeStyle = '#e6e9e8';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(x, B.t);
+  g.lineTo(x, B.b);
+  g.stroke();
+
+  g.font = '11px Arial, sans-serif';
+  g.fillStyle = '#8b9698';
+  g.textAlign = 'center';
+  g.fillText(f2, x, B.b + 22);
+}
+
+// F1 gridlines and frequency ticks
+for (let f1 = 200; f1 <= 1000; f1 += 200) {
+  const y = py(f1);
+
+  g.strokeStyle = '#e6e9e8';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(B.l, y);
+  g.lineTo(B.r, y);
+  g.stroke();
+
+  g.font = '11px Arial, sans-serif';
+  g.fillStyle = '#8b9698';
+  g.textAlign = 'right';
+  g.fillText(f1, B.l - 16, y);
+}
+
+// Reset drawing alignment for the rest of the graph
+g.textAlign = 'left';
+g.textBaseline = 'alphabetic';
 
   if (mode === 'vowels') {
     for (const [name, [f1, f2]] of Object.entries(VOWELS)) {
       const x = px(f2);
       const y = py(f1);
 
-      g.fillStyle = '#d2d6c9';
+      g.fillStyle = '#0d00ff';
       g.beginPath();
       g.arc(x, y, 6, 0, Math.PI * 2);
       g.fill();
 
-      g.font = 'bold 16px monospace';
+      g.font = '500 15px Arial, sans-serif';
       g.fillText(name.toUpperCase(), x + 11, y - 9);
     }
 
-    g.strokeStyle = '#f3c078';
+    g.strokeStyle = '#000000';
     g.lineWidth = 2;
     g.beginPath();
     g.arc(px(F2), py(F1), 12, 0, Math.PI * 2);
@@ -646,7 +620,7 @@ function draw() {
     comparisons.forEach((chant, i) => {
       const x = 70 + i * 177;
       g.fillStyle = chant.color; g.fillRect(x, H - 25, 9, 9);
-      g.fillStyle = '#303638'; g.font = '10px monospace';
+      g.fillStyle = '#303638'; g.font = '10px';
       g.fillText(chant.name, x + 12, H - 17);
     });
     readout.textContent = selected.map(c => `${c.name}: ${c.points.length} frames`).join(' · ');

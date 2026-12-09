@@ -462,11 +462,11 @@ document.getElementById('enter-vowels')
 
   });
 
-  document.getElementById('enter-resonance')
-  .addEventListener('click', () => {
-    audio.pause();
-    openChantCharts();
-  });
+  // document.getElementById('enter-resonance')
+  // .addEventListener('click', () => {
+  //   audio.pause();
+  //   openChantCharts();
+  // });
 
 // ========================================
 // RESIZE
