@@ -1,0 +1,25 @@
+/* Landing composition — deliberately separate sculpture and typography */
+:root{--ink:#263038;--quiet:#68777a;--line:#d4d9d7;--paper:#fff}
+body{background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;letter-spacing:0;overflow:hidden}
+#canvas-container{position:fixed;inset:0;z-index:0}
+.project-intro{position:fixed;z-index:3;top:8vh;right:5.5vw;width:min(30vw,390px);pointer-events:none}
+.eyebrow{font: 16px monospace;letter-spacing:.14em;color:var(--quiet);margin:0 0 16px}
+.project-intro h1{font:400 clamp(35px,4.2vw,72px)/.99 Arial,Helvetica,sans-serif;letter-spacing:-.055em;margin:0 0 22px}
+.project-deck{font-size:16px;line-height:1.45;margin:0 0 14px}
+.project-summary{font-size:16px;line-height:1.7;max-width:340px;color:#59656b;margin:0}
+.project-hint{font:16px monospace;color:#0042e8;margin-top:26px}
+.site-nav{position:fixed;z-index:8;left:5vw;bottom:6vh;display:flex;gap:7px;flex-wrap:wrap;max-width:65vw}
+.site-nav button,.info-panel button{cursor:pointer}
+.site-nav button{background:rgba(255,255,255,.91);color:var(--ink);border:1px solid #bfc9c9;padding:12px 16px;font-size:16px;letter-spacing:.07em}
+.site-nav button:hover,.site-nav button.is-active{background:#263038;color:white;border-color:#263038}
+.info-panel[hidden]{display:none!important}
+.info-panel{position:fixed;z-index:9;right:4vw;top:6vh;bottom:6vh;width:min(700px,calc(100vw - 32px));overflow-y:auto;background:rgba(255,255,255,.97);border:1px solid var(--line);padding:40px 32px 32px;box-shadow:0 18px 70px #26303820}
+.info-panel h2{font-size:27px;font-weight:400;line-height:1.12;letter-spacing:-.03em;margin:0 0 24px}
+.info-panel p:not(.eyebrow){font-size:16px;line-height:1.75;margin:0 0 16px;color:#536066}
+.info-panel .small-note{font-size:11px!important;color:#899396!important}
+.panel-close{position:absolute;right:16px;top:12px;border:0;background:transparent;font-size:28px;color:var(--ink)}
+.info-panel .chant-panel{position:static;transform:none;width:auto;background:transparent;box-shadow:none;border:0;padding:0;display:flex;flex-direction:column;gap:8px;margin:18px 0}
+.info-panel .chant-panel button{display:block;width:100%;padding:12px;text-align:left;background:white;border:1px solid var(--line);color:var(--ink);font:11px/1.4 monospace;cursor:pointer}
+.info-panel .chant-panel button:hover,.info-panel .chant-panel button.active,.info-panel .chant-panel button.primary-action{background:#263038;color:white}
+#vowel-explorer{z-index:30}
+@media(max-width:760px){.project-intro{top:4vh;right:5vw;width:50vw}.project-intro h1{font-size:clamp(28px,7vw,46px)}.project-deck{font-size:12px}.project-summary{font-size:11px}.project-hint{display:none}.site-nav{left:4vw;right:4vw;bottom:3vh;max-width:none;gap:4px}.site-nav button{font-size:9px;padding:10px 9px}.info-panel{top:3vh;right:3vw;bottom:13vh;padding:34px 22px}}

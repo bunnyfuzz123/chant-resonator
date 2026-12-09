@@ -35,6 +35,7 @@ const CHANTS = [
 let selectedChant = CHANTS[0];
 let loadToken = 0;
 
+
 async function loadChantData(chant) {
   const token = ++loadToken;
   chantFrames = [];
@@ -178,10 +179,54 @@ controls.enablePan = false;
 controls.minDistance = 1;
 controls.maxDistance = 500;
 
+// ========================================
+// CAMERA VIEWPOINTS
+// ========================================
 
-// ========================================
-// LIGHTING
-// ========================================
+const CAMERA_VIEWS = {
+  vowel: {
+    position: [4, 0, 5],
+    target: [0, 0, 0]
+  },
+
+  about: {
+    position: [3, 1, 4],
+    target: [0, 0, 0]
+  },
+
+  analysis: {
+    position: [0, 1, 6],
+    target: [0, 0, 0]
+  },
+
+  context: {
+    position: [-4, 1, 3],
+    target: [0, 0, 0]
+  },
+
+  vowels: {
+    position: [2, 2, 4],
+    target: [0, 0, 0]
+  }
+};
+
+let cameraTransition = null;
+
+function goToCameraView(viewName) {
+  const view = CAMERA_VIEWS[viewName];
+  if (!view) return;
+
+  cameraTransition = {
+    startPosition: camera.position.clone(),
+    endPosition: new THREE.Vector3(...view.position),
+
+    startTarget: controls.target.clone(),
+    endTarget: new THREE.Vector3(...view.target),
+
+    startTime: performance.now(),
+    duration: 1400
+  };
+}
 
 // ========================================
 // LIGHTING
@@ -221,6 +266,8 @@ frontLight.target.position.set(0, 0, 0);
 
 scene.add(frontLight);
 scene.add(frontLight.target);
+
+// Keep the initial specimen neutral; preserve the original GLB texture for later work.
 // ========================================
 // LOAD VOCAL TRACT
 // ========================================
@@ -294,7 +341,7 @@ loader.load(
         deformMesh.geometry = child.geometry.clone();
         deformMesh.geometry.computeBoundingBox();
         originalPositions = deformMesh.geometry.attributes.position.array.slice();
-        // deformMesh.material = ivoryMaterial;
+        deformMesh.material = ivoryMaterial;
       }
     });
     console.log('Vocal tract loaded successfully', deformMesh ? '(deformable mesh ready)' : '(no deformable mesh found)');
@@ -373,7 +420,29 @@ document.getElementById('stop-audio')
 
   });
 
+  // ========================================
+// change camera view when switching navigation
+// ========================================
 
+document.getElementById('nav-vowel')
+  .addEventListener('click', () => {
+    goToCameraView('vowel');
+  });
+
+  document.getElementById('nav-about')
+  .addEventListener('click', () => {
+    goToCameraView('about');
+  });
+
+  document.getElementById('nav-context')
+  .addEventListener('click', () => {
+    goToCameraView('context');
+  });
+
+  document.getElementById('nav-analysis')
+  .addEventListener('click', () => {
+    goToCameraView('analysis');
+  });
 // ========================================
 // VOWEL EXPLORER
 // ========================================
@@ -450,10 +519,83 @@ function animate() {
   window.__resonatorForward = THREE.MathUtils.damp(window.__resonatorForward || 0, targetForward, 12, delta);
   deformFace(deformationLevel, window.__resonatorForward);
 
-  controls.update();
+  if (cameraTransition) {
+  const elapsed =
+    performance.now() - cameraTransition.startTime;
 
-  renderer.render(scene, camera);
+  const t = Math.min(
+    elapsed / cameraTransition.duration,
+    1
+  );
+
+  // Smooth acceleration and deceleration
+  const eased = t * t * (3 - 2 * t);
+
+  camera.position.lerpVectors(
+    cameraTransition.startPosition,
+    cameraTransition.endPosition,
+    eased
+  );
+
+  controls.target.lerpVectors(
+    cameraTransition.startTarget,
+    cameraTransition.endTarget,
+    eased
+  );
+
+  if (t >= 1) {
+    cameraTransition = null;
+  }
+}
+
+controls.update();
+
+renderer.render(scene, camera);
+
 
 }
 
 animate();
+
+//testing camera controls 
+
+window.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'p') {
+    console.log('CAMERA POSITION:',
+      camera.position.toArray()
+    );
+
+    console.log('CAMERA TARGET:',
+      controls.target.toArray()
+    );
+  }
+});
+// Landing navigation: only one information panel at a time.
+const navButtons = [...document.querySelectorAll('[data-section]')];
+const sectionPanels = [...document.querySelectorAll('[data-panel]')];
+function showSection(name) {
+  sectionPanels.forEach(panel => {
+    const visible = panel.dataset.panel === name;
+    panel.hidden = !visible;
+    panel.classList.toggle('is-open', visible);
+  });
+  navButtons.forEach(btn => {
+    const active = btn.dataset.section === name;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-expanded', String(active));
+  });
+}
+navButtons.forEach(btn => btn.addEventListener('click', () => {
+  const name = btn.dataset.section;
+  if (name === 'vowels') {
+    audio.pause();
+    showSection(null);
+    setVowelExplorerVisible(true);
+  } else {
+    showSection(name);
+  }
+}));
+document.querySelectorAll('[data-close-panel]').forEach(btn =>
+  btn.addEventListener('click', () => showSection(null))
+);
+showSection(null);

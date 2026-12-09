@@ -1,115 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Anatomy of Resonance</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-    }
-  }
-  </script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Resonator — Anatomy of Resonance</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
-
 <body>
+<div id="canvas-container" aria-label="Interactive three-dimensional vocal tract specimen"></div>
+<header class="project-intro">
+  <p class="eyebrow">DIGITAL MUSICOLOGY<p>
+  <h2><br>VOCAL RESONANCE VISUALIZER</h2>
+  <!-- <p class="project-deck">The vocal tract as a chamber of resonance.</p> -->
+  <p class="project-summary">Buddhist devotional chants, explored through acoustic measurements and a speculative digital anatomy.</p>
+  <p class="project-hint">Drag to rotate the specimen · Scroll to zoom</p>
+</header>
 
-  <!-- Existing Three.js canvas -->
-  <div id="canvas-container"></div>
+<nav class="site-nav" aria-label="Explore the project">
+  <button id="nav-about" type="button" data-section="about">ABOUT</button>
+  <button id="nav-context" type="button" data-section="context">METHODS</button>
+  <button id="nav-vowel" type="button" data-section="vowel">VOWEL SPACE ↗</button>
+  <button id="nav-analysis" type="button" data-section="analysis">ANALYSIS</button>
+</nav>
 
-  <!-- Title -->
-  <header class="hud-header">
-    <!-- <div class="hud-badge">DIGITAL MUSICOLOGIES</div> -->
+<aside class="info-panel" data-panel="about" hidden>
+ <button class="panel-close" data-close-panel aria-label="Close">×</button>
+ <p class="eyebrow">ABOUT</p><h2>From voice to imagined body</h2>
+ <p>This project is a study in visualizing and translating vocal resonances. Drawing from a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12415189/" target="_blank" rel="noopener noreferrer">research study of chants </a>across seven cultural traditions, I selected a number of Buddhist chants and examined their acoustic properties specifically through formant analysis. Based on these datasets, I created a series of visualizations to look for patterns and connections across the various chants, revealing distribution, movement, and variability of resonance frequencies.</p> 
+<p>These measurements also drive the animation of a three-dimensional vocal tract derived from MRI data from the <a href="https://www.vocaltractlab.de/index.php?page=dvtd" target="_blank" rel="noopener noreferrer">Dresden Vocal Tract Dataset</a>. Rather than reconstructing the anatomy of the original chanters, the work translates acoustic measurements into an imagined and manipulated resonating body.
+</p>
+</aside>
 
-    <h1 class="hud-title">
-      THE RESONATOR
-    </h1>
+<aside class="info-panel" data-panel="analysis" hidden>
+ <button class="panel-close" data-close-panel aria-label="Close">×</button>
+ <p class="eyebrow">ANALYSIS</p><h2>Listen to the recordings</h2>
+ <p>Choose a chant to hear its recording and activate the specimen. Compare their measured resonances in the charts.</p>
+ <div class="chant-panel">
+  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav">▶ GREEN TARA — DRUKMO GYAL</button>
+  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Prajnaparamita_Mantra.wav">▶ PRAJNAPARAMITA</button>
+  <button class="chant-btn" data-src="audio/22050_norm/F-Bud-Shakyamuni_mantra-v2.wav">▶ SHAKYAMUNI</button>
+  <button id="stop-audio">■ STOP</button>
+  <button id="enter-resonance" class="primary-action">EXPLORE RESONANCE CHARTS →</button>
+ </div>
+ <p class="small-note">Formant estimates describe aspects of recorded sound. Two datasets use ordered frames rather than verified audio timestamps.</p>
+</aside>
 
-    <p class="hud-subtitle">
-      The Vocal Tract as a Reverberation Chamber
-      <br>or a badmouthing debt-collector
+<aside class="info-panel" data-panel="vowel" hidden>
+   <button class="panel-close" data-close-panel aria-label="Close">×</button>
+  <div class="section-copy">
+    <p class="eyebrow">VOWEL SPACES</p><h2>___</h2>
+    <p>
+      To make sounds, air passing through our vocal folds
+      produces vibrations. These vibrations travel through
+      the vocal tract, where the tongue, lips, jaw, and other
+      elements shape the resulting sound.
     </p>
-  </header>
-
-  <!-- Introduction -->
-  <section class="intro-panel">
-    <h2>THE VOCAL TRACT</h2>
 
     <p>
-      The human voice begins with vibration.
-      The vocal tract takes that vibration
-      and kneads it
-      into recognizable sound.
-      As debt for the labor of our vocal folds
+      Different configurations of these elements affect
+      the resonant frequencies of the vocal tract,
+      known as <strong>formants</strong>.
     </p>
 
     <p>
-      Slide through the chamber through which
-      devotional voices resonate.
+      The first two formants, F1 and F2, are particularly
+      important for distinguishing vowels.
     </p>
 
-    <button id="enter-vowels">
-        ENTER THE VOWEL SPACE →
-      </button>
+    <p>
+      <strong>F1 — Vowel openness:</strong>
+      The more open the vowel, the higher its first
+      formant frequency.
+    </p>
 
-  </section>
+    <p>
+      <strong>F2 — Tongue position:</strong>
+      Vowels produced with the tongue farther forward
+      generally have higher second formant frequencies.
+    </p>
+  </div>
 
-  <!-- Chant selection -->
-    <section class="chant-panel">
+  <div id="vowel-visualization"></div>
+</aside>
 
-      <h2>LISTEN TO THE CHANTS</h2>
-      
-      <button
-        class="chant-btn"
-        data-src="audio/22050_norm/F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav">
-        ▶ CHANT 01 — GREEN TARA
-      </button>
-    
-      <button
-        class="chant-btn"
-        data-src="audio/22050_norm/F-Bud-Prajnaparamita_Mantra.wav">
-        ▶ CHANT 02 — PRAJNAPARAMITA
-      </button>
-    
-      <button
-        class="chant-btn"
-        data-src="audio/22050_norm/F-Bud-Shakyamuni_mantra-v2.wav">
-        ▶ CHANT 03 — SHAKYAMUNI
-      </button>
-    
-      <button id="stop-audio">
-        ■ STOP
-      </button>
-    
-      <p class="chant-disclaimer">
-        F1/F2 measurements are assumed to be chronological and mapped
-        proportionally to playback. The resulting movement is an artistic
-        interpretation of vocal resonance, not an anatomical reconstruction.
-      </p>
+<aside class="info-panel" data-panel="context" hidden>
+ <button class="panel-close" data-close-panel aria-label="Close">×</button>
+ <p class="eyebrow">03 / CONTEXT</p>
+ <h2>Method and interpretation</h2>
+ <p>F1 and F2 are commonly used to describe vowel resonance. They are estimated from audio recordings, rather than measured directly inside a vocal tract.</p>
+ <p>Resonance Space maps their frequency pairs; Movement shows ordered frames normalized to each recording; Variability compares interquartile ranges.</p>
+ <p>The model's motion is an interpretive mapping. It does not recover the physical vocal tract shape that produced the recording.</p>
 
-      <button id="enter-resonance">
-        EXPLORE VOCAL RESONANCE →
-      </button>
+ <h2>The Acoustic Vowel Space</h2></h2>
+ <p>The researchers analyzed 113,306 individual frames from chant recordings, examining the distribution of vowels through their first two formant frequencies (F1 and F2). These frequencies were normalized according to estimated vocal tract length to facilitate comparison across different voices.
 
-  </section>
+<p>According to the study, compared with the broader range of vowel configurations used in speech, chanting favors a more concentrated region of acoustic space. The researchers associate this tendency with relatively relaxed articulatory configurations, involving a slightly open mouth and a lowered tongue. The study also discusses the cultivation of bodily resonance during chanting, particularly the sensation of vibration in the oral cavity, lips, and facial region, alongside a reduction of perceived constriction in the throat. These findings suggest a relationship between the acoustic characteristics of chanting and the physical organization of the vocal tract.</p>
 
-  <!-- Viewer instructions -->
-  <footer class="hud-footer">
-    DRAG TO ROTATE &nbsp;·&nbsp; SCROLL TO ZOOM
-  </footer>
-
-  <audio id="chant-audio"></audio>
-
-  <script type="module" src="app.js"></script>
-
+<p>Formants are resonant frequencies associated with the shape of the vocal tract. F1 is primarily related to vowel openness, while F2 is associated with the front–back position of the tongue. In my visualizations, estimated F1 and F2 measurements from selected Buddhist chants are plotted within a shared acoustic coordinate system. 	
+</p>
+</aside>
+<button id="enter-vowels" hidden aria-hidden="true" tabindex="-1">ENTER VOWEL SPACE</button>
+<audio id="chant-audio"></audio>
+<script type="module" src="app.js"></script>
 </body>
 </html>

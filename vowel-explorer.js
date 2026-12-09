@@ -141,35 +141,14 @@ function drawComparisons() {
 
 
 export function initVowelExplorer() {
-  panel = document.createElement('section');
-  panel.id = 'vowel-explorer';
+  panel = document.getElementById('vowel-visualization');
+
+  if (!panel) {
+    console.error('Vowel visualization container not found');
+    return;
+  }
 
   panel.innerHTML = `
-    <div class="vowel-top">
-      <strong id="explorer-title">PLAYABLE VOWEL SPACE</strong>
-      <span id="explorer-subtitle">F1 / F2 · SOUNDGEN</span>
-    </div>
-
-    <div class="formant-definition" id="formant-definition">
-
-      <p class="formant-lead">
-        A vowel is not a fixed sound, but a configuration of resonance.
-      </p>
-
-      <p>
-        As sound travels through the vocal tract, its shape amplifies
-        certain frequencies. These resonances are called
-        <strong>formants</strong>.
-      </p>
-
-      <p>
-        The first formant (F1) relates primarily to vowel openness;
-        the second (F2) relates primarily to the front–back position
-        of the tongue. Together, they describe an acoustic space
-        through which vowels can be mapped.
-      </p>
-
-    </div>
     <p class="vowel-instruction" id="explorer-instruction">
       Press Start, then drag across the map to blend five vowel sounds.
     </p>
@@ -205,7 +184,6 @@ export function initVowelExplorer() {
     </div>
   `;
 
-  document.body.appendChild(panel);
 
   canvas = panel.querySelector('canvas');
   g = canvas.getContext('2d');
@@ -290,19 +268,18 @@ export function openChantCharts() {
   mode = 'chant';
   chartMode = 'scatter';
   scatterSelection = 'all';
-  panel.classList.add('visible');
+  // panel.classList.add('visible');
   updateMode();
 }
 
 export function setVowelExplorerVisible(visible) {
   if (!panel) return;
-  panel.classList.toggle('visible', visible);
-  if (visible) { mode = 'vowels'; updateMode(); }
 
-  if (!visible) {
-    stopAll();
+  if (visible) {
     mode = 'vowels';
     updateMode();
+  } else {
+    stopAll();
   }
 }
 
@@ -313,66 +290,66 @@ function updateMode() {
   panel.querySelectorAll('[data-chart]').forEach(b => b.style.opacity = b.dataset.chart === chartMode ? '1' : '.55');
   panel.querySelectorAll('[data-scatter]').forEach(b => b.style.opacity = b.dataset.scatter === scatterSelection ? '1' : '.55');
 
-  const definition = panel.querySelector('#formant-definition');
+  // const definition = panel.querySelector('#formant-definition');
 
-if (isChant) {
-      definition.innerHTML = `
-        <p class="formant-lead">
-          A chant is a movement through acoustic space.
-        </p>
+// if (isChant) {
+//       definition.innerHTML = `
+//         <p class="formant-lead">
+//           A chant is a movement through acoustic space.
+//         </p>
 
-        <p>
-          Compare estimated F1 and F2 formants from Green Tara,
-          Prajnaparamita, and Shakyamuni recordings.
-        </p>
+//         <p>
+//           Compare estimated F1 and F2 formants from Green Tara,
+//           Prajnaparamita, and Shakyamuni recordings.
+//         </p>
 
-        <p>
-          Each point represents a moment of vocal resonance.
-          As the recording plays, the highlighted point follows
-          the changing relationship between F1 and F2.
-        </p>
-      `;
-    } else {
-      definition.innerHTML = `
-        <p class="formant-lead">
-          A vowel is not a fixed sound, but a configuration of resonance.
-        </p>
+//         <p>
+//           Each point represents a moment of vocal resonance.
+//           As the recording plays, the highlighted point follows
+//           the changing relationship between F1 and F2.
+//         </p>
+//       `;
+//     } else {
+//       definition.innerHTML = `
+//         <p class="formant-lead">
+//           A vowel is not a fixed sound, but a configuration of resonance.
+//         </p>
 
-        <p>
-          As sound travels through the vocal tract, its shape amplifies
-          certain frequencies. These resonances are called
-          <strong>formants</strong>.
-        </p>
+//         <p>
+//           As sound travels through the vocal tract, its shape amplifies
+//           certain frequencies. These resonances are called
+//           <strong>formants</strong>.
+//         </p>
 
-        <p>
-          F1 relates primarily to vowel openness, while F2 relates
-          primarily to tongue position. Move through this acoustic
-          space to blend five recorded vowel sounds.
-        </p>
-      `;
-    }
-  panel.querySelector('#explorer-title').textContent =
-    isChant ? 'CHANT RESONANCE' : 'PLAYABLE VOWEL SPACE';
+//         <p>
+//           F1 relates primarily to vowel openness, while F2 relates
+//           primarily to tongue position. Move through this acoustic
+//           space to blend five recorded vowel sounds.
+//         </p>
+//       `;
+//     }
+  // panel.querySelector('#explorer-title').textContent =
+  //   isChant ? 'CHANT RESONANCE' : 'PLAYABLE VOWEL SPACE';
 
-  panel.querySelector('#explorer-subtitle').textContent =
-    isChant ? 'THREE VOCAL PERFORMANCES · F1 / F2' : 'F1 / F2 · SOUNDGEN';
+  // panel.querySelector('#explorer-subtitle').textContent =
+  //   isChant ? 'THREE VOCAL PERFORMANCES · F1 / F2' : 'F1 / F2 · SOUNDGEN';
 
-  panel.querySelector('#explorer-instruction').textContent =
-    isChant
-      ? 'Compare resonance space, movement, and variability across three chants.'
-      : 'Press Start, then drag across the map to blend five vowel sounds.';
+  // panel.querySelector('#explorer-instruction').textContent =
+  //   isChant
+  //     ? 'Compare resonance space, movement, and variability across three chants.'
+  //     : 'Press Start, then drag across the map to blend five vowel sounds.';
 
-  panel.querySelector('#sound-start').style.display = isChant ? 'none' : '';
-  panel.querySelector('#sound-stop').style.display = isChant ? 'none' : '';
+  // panel.querySelector('#sound-start').style.display = isChant ? 'none' : '';
+  // panel.querySelector('#sound-stop').style.display = isChant ? 'none' : '';
 
-  panel.querySelector('#explorer-note').textContent =
-    isChant
-      ? '**Frame order is assumed chronological; normalized frame position is not verified audio time. Measurements are estimates.'
-      : 'F2 increases left; F1 increases downward. SoundGen recordings are crossfaded.';
+  // panel.querySelector('#explorer-note').textContent =
+  //   isChant
+  //     ? '**Frame order is assumed chronological; normalized frame position is not verified audio time. Measurements are estimates.'
+  //     : 'F2 increases left; F1 increases downward. SoundGen recordings are crossfaded.';
 
-  readout.textContent = isChant
-    ? `${frames.length} measured frames`
-    : 'Move to explore';
+  // readout.textContent = isChant
+  //   ? `${frames.length} measured frames`
+  //   : 'Move to explore';
 
   draw();
 }
