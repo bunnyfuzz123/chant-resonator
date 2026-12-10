@@ -26,7 +26,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const px = f2 => B.l + (3200 - f2) / 2800 * (B.r - B.l);
 const py = f1 => B.t + (f1 - 200) / 800 * (B.b - B.t);
 
-let panel, canvas, g, readout;
+let panel, canvas, g, readout, vowelHome;
 let mode = 'vowels';
 let F1 = 550, F2 = 1850;
 let audioCtx = null;
@@ -42,9 +42,9 @@ let animationId = null;
 let chartMode = 'scatter';
 let scatterSelection = 'all';
 const COMPARE = [
-  {name:'GREEN TARA', url:'data/formants_timestamped_drukmo.csv', color:'#be5677'},
-  {name:'PRAJNAPARAMITA', url:'data/formants_prajnaparamita.csv', color:'#328a91'},
-  {name:'SHAKYAMUNI', url:'data/formants_shakyamuni.csv', color:'#bb8735'}
+  {name:'GREEN TARA', url:'data/formants_timestamped_drukmo.csv', color:'#e600ff'},
+  {name:'PRAJNAPARAMITA', url:'data/formants_prajnaparamita.csv', color:'#000dff'},
+  {name:'SHAKYAMUNI', url:'data/formants_shakyamuni.csv', color:'#00eff7'}
 ];
 let comparisons = [];
 
@@ -68,7 +68,7 @@ async function loadComparisons() {
       return {...chant, points:[]};
     }
   }));
-  if (mode === 'chant') draw();
+  if (mode === 'chant') drawStackedCharts();
 }
 
 function quantile(values, q) {
@@ -131,10 +131,10 @@ function drawComparisons() {
   comparisons.forEach((chant,i)=>{
     const x=chartMode==='trajectory' ? 65+i*178 : 86+i*165;
     g.fillStyle=chant.color;
-    g.fillRect(x,375,9,9);
+    g.fillRect(x,375+35,9,9);
     g.fillStyle='#3b4447';
     g.font='10px';
-    g.fillText(chant.name,x+13,383);
+    g.fillText(chant.name,x+13,383+35);
   });
   if (readout) readout.textContent = comparisons.map(c=>`${c.name}: ${c.points.length} frames`).join(' · ');
 }
@@ -148,19 +148,43 @@ export function initVowelExplorer() {
     return;
   }
 
+  vowelHome = panel.parentElement;
+
+  if (!panel) {
+    console.error('Vowel visualization container not found');
+    return;
+  }
+
   panel.innerHTML = `
     <p class="vowel-instruction" id="explorer-instruction">
-      Press Start, then drag across the map to blend five vowel sounds.
+      Press Start
     </p>
 
     <canvas width="${W}" height="${H}"></canvas>
 
-    <div class="vowel-bottom" id="scatter-views" style="display:none">
-      <button data-scatter="all">ALL THREE</button>
-      <button data-scatter="0">GREEN TARA</button>
-      <button data-scatter="1">PRAJNAPARAMITA</button>
-      <button data-scatter="2">SHAKYAMUNI</button>
+    <div id="stacked-charts" style="display:none">
+
+      <canvas data-view="scatter" width="${W}" height="${H}"></canvas>
+
+      <div class="vowel-bottom" id="scatter-views" style="display:none">
+        <button data-scatter="all">ALL THREE</button>
+        <button data-scatter="0">GREEN TARA</button>
+        <button data-scatter="1">PRAJNAPARAMITA</button>
+        <button data-scatter="2">SHAKYAMUNI</button>
+      </div>
+
+      <div class="vowel-bottom">
+        <button id="sound-start">▶ Start sound</button>
+        <button id="sound-stop">■ Stop</button>
+        <span id="vowel-status">Ready</span>
+      </div>
+
+      <canvas data-view="trajectory" width="${W}" height="${H}"></canvas>
+
+      <canvas data-view="variability" width="${W}" height="${H}"></canvas>
+
     </div>
+
 
     <div class="vowel-bottom" id="chant-chart-modes" style="display:none">
       <button data-chart="scatter">01 · RESONANCE SPACE</button>
@@ -168,11 +192,7 @@ export function initVowelExplorer() {
       <button data-chart="variability">03 · VARIABILITY</button>
     </div>
 
-    <div class="vowel-bottom">
-      <button id="sound-start">▶ Start sound</button>
-      <button id="sound-stop">■ Stop</button>
-      <span id="vowel-status">Ready</span>
-    </div>
+    
 
     <p class="vowel-note" id="explorer-note">
       F2 increases to the left; F1 increases downward.
@@ -228,9 +248,6 @@ export function initVowelExplorer() {
 
   panel.querySelector('#sound-stop').addEventListener('click', stopAll);
 
-  panel.querySelector('#close-explorer').addEventListener('click', () => {
-    setVowelExplorerVisible(false);
-  });
 
   canvas.addEventListener('pointerdown', e => {
     if (mode !== 'vowels') return;
@@ -263,34 +280,82 @@ export function initVowelExplorer() {
 }
 
 export function openChantCharts() {
+  console.log('openChantCharts called', panel);
+
   if (!panel) return;
-  stopAll();
+
+  // stopAll();
+
+  document.getElementById('resonance-visualization').appendChild(panel);
+
   mode = 'chant';
   chartMode = 'scatter';
   scatterSelection = 'all';
-  // panel.classList.add('visible');
+
   updateMode();
 }
 
 export function setVowelExplorerVisible(visible) {
   if (!panel) return;
 
+  stopAll();
+
   if (visible) {
+    vowelHome.appendChild(panel);
     mode = 'vowels';
     updateMode();
-  } else {
-    stopAll();
   }
+}
+
+function drawStackedCharts() {
+  const originalCanvas = canvas;
+  const originalContext = g;
+  const originalMode = chartMode;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+  panel.querySelectorAll('#stacked-charts canvas').forEach(c => {
+    chartMode = c.dataset.view;
+
+    canvas = c;
+    g = c.getContext('2d');
+
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    draw();
+  });
+
+  canvas = originalCanvas;
+  g = originalContext;
+  chartMode = originalMode;
 }
 
 function updateMode() {
   const isChant = mode === 'chant';
-  panel.querySelector('#chant-chart-modes').style.display = isChant ? '' : 'none';
-  panel.querySelector('#scatter-views').style.display = isChant && chartMode === 'scatter' ? '' : 'none';
-  panel.querySelectorAll('[data-chart]').forEach(b => b.style.opacity = b.dataset.chart === chartMode ? '1' : '.55');
-  panel.querySelectorAll('[data-scatter]').forEach(b => b.style.opacity = b.dataset.scatter === scatterSelection ? '1' : '.55');
 
-  draw();
+  // Show the three stacked charts in Analysis
+  panel.querySelector('#stacked-charts').style.display =
+    isChant ? 'block' : 'none';
+
+  // Show the original canvas only in Vowel Space
+  panel.querySelector('canvas').style.display =
+    isChant ? 'none' : 'block';
+
+  // Hide the chart-switching buttons
+  panel.querySelector('#chant-chart-modes').style.display = 'none';
+
+  // Keep the chant-selection buttons
+  panel.querySelector('#scatter-views').style.display =
+    isChant ? '' : 'none';
+
+  if (isChant) {
+    drawStackedCharts();
+  } else {
+    draw();
+  }
 }
 
 function weights() {
@@ -501,7 +566,7 @@ g.textBaseline = 'middle';
 g.fillText(
   'F2 (Hz)  ·  FRONT ← → BACK',
   (B.l + B.r) / 2,
-  B.b + 68
+  B.b + 35  
 );
 
 // F1 — vertical axis title, left of the graph

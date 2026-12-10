@@ -106,10 +106,14 @@ z-index: 10;
   margin-bottom: 8px;
 padding: 10px 12px;
 font-size: 12px;
-  border: 1px solid var(--border);
+  /* border: 1px solid var(--border); */
   background: #fff;
   color: var(--text);
   text-align: left;
+}
+
+.chant-panel {
+  margin-top: 60px !important;
 }
 
 .chant-panel button:hover { background: #00c157; }
@@ -192,7 +196,7 @@ font-size: 12px;
   line-height: 1.6;
 }
 
-#vowel-explorer canvas {
+#vowel-visualization canvas {
   display: block;
   width: 100%;
   height: auto;
@@ -257,6 +261,25 @@ font-size: 12px;
   font-size: 17px;
   font-weight: 500;
 }
+
+#stacked-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+#stacked-charts canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#scatter-views {
+  position: relative;
+  margin-top: 60px;
+  clear: both;
+}
+
 
 /* Smaller screens */
 @media (max-width: 800px) {
