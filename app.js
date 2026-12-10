@@ -587,14 +587,19 @@ function showSection(name) {
 }
 navButtons.forEach(btn => btn.addEventListener('click', () => {
   const name = btn.dataset.section;
-  if (name === 'vowels') {
-    audio.pause();
-    showSection(null);
+
+  showSection(name);
+
+  if (name === 'analysis') {
+    // audio.pause();
+    openChantCharts();
+  } 
+
+  if (name === 'vowel') {
     setVowelExplorerVisible(true);
-  } else {
-    showSection(name);
   }
 }));
+
 document.querySelectorAll('[data-close-panel]').forEach(btn =>
   btn.addEventListener('click', () => showSection(null))
 );
