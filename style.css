@@ -100,6 +100,28 @@ z-index: 10;
   line-height: 1.8;
 }
 
+.chant-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.chant-chinese {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.chant-english {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.chant-id {
+  font-size: 13px;
+  /* opacity: 0.5; */
+}
+
 .chant-panel button {
   display: block;
   width: 100%;
@@ -280,6 +302,25 @@ font-size: 12px;
   clear: both;
 }
 
+/* ANALYSIS — VIEW SELECTION */
+
+#scatter-views {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+#chant-selection-menu {
+  font: inherit;
+  font-size: 16px;
+  /* letter-spacing: 0.06em; */
+  text-transform: uppercase;
+  cursor: pointer;
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
 
 /* Smaller screens */
 @media (max-width: 800px) {

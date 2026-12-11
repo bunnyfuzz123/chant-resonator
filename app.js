@@ -15,6 +15,11 @@ import {
   openChantCharts
 } from './vowel-explorer.js';
 
+import {
+  CHANT_DATA,
+  loadFormantFrames,
+  formantsAtTime
+} from './formant-data.js';
 
 // ========================================
 // THREE.JS SETUP
@@ -25,60 +30,49 @@ const container = document.getElementById('canvas-container');
 let modelGroup = null;
 let deformMesh = null;
 let originalPositions = null;
-let deformationLevel = 0;
+let deformationLevel = 0; 
 let chantFrames = [];
-const CHANTS = [
-  { label: 'Green Tara — Drukmo Gyal', file: 'F-Bud-Green_Tara_mantra-Drukmo_Gyal.wav', data: 'data/formants_timestamped_drukmo.csv', timed: true },
-  { label: 'Prajnaparamita', file: 'F-Bud-Prajnaparamita_Mantra.wav', data: 'data/formants_prajnaparamita.csv', timed: false },
-  { label: 'Shakyamuni', file: 'F-Bud-Shakyamuni_mantra-v2.wav', data: 'data/formants_shakyamuni.csv', timed: false }
-];
+const CHANTS = CHANT_DATA;
 let selectedChant = CHANTS[0];
 let loadToken = 0;
-
 
 async function loadChantData(chant) {
   const token = ++loadToken;
   chantFrames = [];
+
   try {
-    const response = await fetch(chant.data);
-    if (!response.ok) throw new Error(`Missing ${chant.data}`);
-    const lines = (await response.text()).trim().split(/\r?\n/);
-    const header = lines.shift().split(',').map(s => s.trim());
-    const xi = header.indexOf(chant.timed ? 'time_s' : 'progress');
-    const fi = header.indexOf('f1_hz');
-    const si = header.indexOf('f2_hz');
-    if ([xi,fi,si].includes(-1)) throw new Error('Unexpected formant columns');
-    const frames = lines.map(line => {
-      const c = line.split(',');
-      return { x: +c[xi], f1: +c[fi], f2: +c[si] };
-    }).filter(p => Number.isFinite(p.x) && Number.isFinite(p.f1) && Number.isFinite(p.f2));
+    const frames = await loadFormantFrames(chant.data);
+
     if (token !== loadToken) return;
+
     chantFrames = frames;
-    console.log(`${chant.label}: ${frames.length} formant frames loaded`);
+
+    console.log(
+      `${chant.label}: ${frames.length} timestamped formant frames loaded`
+    );
+
   } catch (error) {
-    if (token === loadToken) console.error('Formant loading failed:', error);
+    if (token === loadToken) {
+      console.error('Formant loading failed:', error);
+    }
   }
 }
 
 function formantsAt(audioElement) {
-  if (!chantFrames.length) return null;
-  const duration = audioElement.duration;
-  if (!Number.isFinite(duration) || duration <= 0) return null;
-  const x = selectedChant.timed
-    ? audioElement.currentTime
-    : audioElement.currentTime / duration;
-  if (x < chantFrames[0].x || x > chantFrames[chantFrames.length - 1].x) return null;
-  let lo = 0, hi = chantFrames.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (chantFrames[mid].x < x) lo = mid + 1; else hi = mid;
-  }
-  const b = chantFrames[lo], a = chantFrames[Math.max(0,lo-1)];
-  const mix = a === b ? 0 : THREE.MathUtils.clamp((x-a.x)/(b.x-a.x),0,1);
-  return { f1: THREE.MathUtils.lerp(a.f1,b.f1,mix), f2: THREE.MathUtils.lerp(a.f2,b.f2,mix) };
+  if (!chantFrames.length || !audioElement) return null;
+
+  return formantsAtTime(
+    chantFrames,
+    audioElement.currentTime,
+    'raw'
+  );
 }
 
 loadChantData(selectedChant);
+window.addEventListener('resonator:chartselection', event => {
+  const chant = CHANTS[event.detail?.index];
+  if (chant) { selectedChant = chant; loadChantData(chant); }
+});
 
 // A reversible CPU vertex deformation of the non-hair mesh.
 // The soft mouth-region mask avoids deforming the entire throat.
@@ -366,8 +360,31 @@ loader.load(
 
 const audio = document.getElementById('chant-audio');
 
+// Generate chant buttons from the shared dataset
+const chantContainer = document.querySelector('.chant-btn').parentElement;
+
+// Remove the three original buttons
+chantContainer.querySelectorAll('.chant-btn').forEach(btn => btn.remove());
+
+// Create one button for each recording
+CHANTS.forEach(chant => {
+  const btn = document.createElement('button');
+
+  btn.className = 'chant-btn';
+
+  // Display archival ID only
+  btn.textContent = chant.label;
+
+  // Show Chinese and English titles on hover
+  btn.title = `${chant.chinese} · ${chant.english}`;
+
+  btn.dataset.src = chant.audio;
+
+  chantContainer.appendChild(btn);
+});
 
 
+window.addEventListener('resonator:chartplay', () => audio.pause());
 
 document.querySelectorAll('.chant-btn').forEach(btn => {
 
@@ -505,8 +522,7 @@ function animate() {
   }
 
   const explorerAudio = getChantAudio();
-  const explorerPlaying = selectedChant === CHANTS[0] &&
-    explorerAudio && !explorerAudio.paused && !explorerAudio.ended;
+  const explorerPlaying = explorerAudio && !explorerAudio.paused && !explorerAudio.ended;
   const activeAudio = explorerPlaying ? explorerAudio :
     (!audio.paused && !audio.ended ? audio : null);
   const point = activeAudio ? formantsAt(activeAudio) : null;
