@@ -47,7 +47,9 @@
 <aside class="info-panel" data-panel="about" hidden>
  <button class="panel-close" data-close-panel aria-label="Close">×</button>
  <p class="eyebrow">ABOUT</p><h2>From voice to imagined body</h2>
- <p>This project is a study in visualizing and translating vocal resonances. Drawing from a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12415189/" target="_blank" rel="noopener noreferrer">research study of chants </a>across seven cultural traditions, I selected a number of Buddhist chants and examined their acoustic properties specifically through formant analysis. Based on these datasets, I created a series of visualizations to look for patterns and connections across the various chants, revealing distribution, movement, and variability of resonance frequencies.</p> 
+ <p>This project is a study in visualizing and translating vocal resonances. Inspired by a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12415189/" target="_blank" rel="noopener noreferrer">
+  research study of chants </a>across seven cultural traditions, I selected ten Buddhist devotional chant recordings from the <a href="https://download.buda.idv.tw/" target="_blank" rel="noopener noreferrer">Taiwanese Buddhist Multimedia Database (佛學多媒體資料庫) </a> and examined their acoustic properties through formant analysis.</p>
+  <p>Using computational methods, I generated timestamped datasets of the first two formant frequencies (F1 and F2) from the selected recordings. These datasets inform a series of visualizations exploring the distribution, movement, and variability of vocal resonances, as well as their relationship to the devotional classifications assigned by the archive. By comparing these measurements across recordings, the project looks for acoustic patterns and clusters as a starting place for a new type of visualization and interpretation.</p> 
 <p>These measurements also drive the animation of a three-dimensional vocal tract derived from MRI data from the <a href="https://www.vocaltractlab.de/index.php?page=dvtd" target="_blank" rel="noopener noreferrer">Dresden Vocal Tract Dataset</a>. Rather than reconstructing the anatomy of the original chanters, the work translates acoustic measurements into an imagined and manipulated resonating body.
 </p>
 </aside>
@@ -113,17 +115,27 @@
  <button class="panel-close" data-close-panel aria-label="Close">×</button>
  <p class="eyebrow">03 / CONTEXT</p>
  <h2>Method and interpretation</h2>
- <p>F1 and F2 are commonly used to describe vowel resonance. They are estimated from audio recordings, rather than measured directly inside a vocal tract.</p>
- <p>Resonance Space maps their frequency pairs; Movement shows ordered frames normalized to each recording; Variability compares interquartile ranges.</p>
- <p>The model's motion is an interpretive mapping. It does not recover the physical vocal tract shape that produced the recording.</p>
+ <br>
+  <h3>The Acoustic Vowel Space</h3>
+  <p>This project draws from the research paper <em>Chanting for Wellbeing</em>, which analyzed 113,306 acoustic frames from chants across seven cultural traditions. 
+    The researchers found that chanting tends to occupy a more concentrated region of vowel space than speech, potentially reflecting relatively relaxed vocal configurations.</p>
 
- <h2>The Acoustic Vowel Space</h2></h2>
- <p>The researchers analyzed 113,306 individual frames from chant recordings, examining the distribution of vowels through their first two formant frequencies (F1 and F2). These frequencies were normalized according to estimated vocal tract length to facilitate comparison across different voices.
+  <p>Formants are resonant frequencies shaped by the vocal tract. F1 is primarily associated with vowel openness, while F2 relates to the front–back position of the tongue.</p>
+  <br>
+  <h3>Dataset Generation</h3>
+  <p>I initially used the formant dataset published alongside the study, but discovered that frames without valid measurements had been omitted (empty frames without human voice), making it difficult to synchronize the data with audio playback. 
+    I subsequently used SoundGen in RStudio to generate my own timestamped F1/F2 datasets from ten Buddhist chant recordings in the Taiwanese Buddhist Multimedia Database.</p>
 
-<p>According to the study, compared with the broader range of vowel configurations used in speech, chanting favors a more concentrated region of acoustic space. The researchers associate this tendency with relatively relaxed articulatory configurations, involving a slightly open mouth and a lowered tongue. The study also discusses the cultivation of bodily resonance during chanting, particularly the sensation of vibration in the oral cavity, lips, and facial region, alongside a reduction of perceived constriction in the throat. These findings suggest a relationship between the acoustic characteristics of chanting and the physical organization of the vocal tract.</p>
+  <p>Without cleaning the data too much, there may be some inconsistencies in the formant measurements.</p>
+    <br>
+  <h3>Visualization and Interpretation</h3>
+  <p>Four visualizations examine resonance distribution, movement over time, variability through interquartile ranges, and relationships between median formant frequencies and archival classifications.</p>
 
-<p>Formants are resonant frequencies associated with the shape of the vocal tract. F1 is primarily related to vowel openness, while F2 is associated with the front–back position of the tongue. In my visualizations, estimated F1 and F2 measurements from selected Buddhist chants are plotted within a shared acoustic coordinate system. 	
-</p>
+  <p>The measurements also animate a 3D vocal tract. This is an interpretive translation rather than an anatomical reconstruction. Because formant estimation is affected by recording conditions and vocal complexity, the visualizations offer exploratory comparisons rather than definitive acoustic classifications.</p>
+  
+  <h3>Use of AI</h3>
+  <p>I used AI to assist in helping me understand the scope and parameters of the original research, as well as implement code for RStudio. The actual dataset was not generated by AI.</p>
+
 </aside>
 <button id="enter-vowels" hidden aria-hidden="true" tabindex="-1">ENTER VOWEL SPACE</button>
 <audio id="chant-audio"></audio>

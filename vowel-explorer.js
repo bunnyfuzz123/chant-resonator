@@ -267,7 +267,7 @@ function drawComparisons() {
     {key:'f2', label:'F2 · FRONT / BACK', min:400, max:3200, y:207}
   ];
   g.font = '11px';
-  g.fillStyle = '#3b4447';
+  g.fillStyle = '#2fff00';
   g.fillText(chartMode === 'trajectory' ? 'FORMANT MOVEMENT · ELAPSED AUDIO TIME' : 'FORMANT VARIABILITY · INTERQUARTILE RANGE (Hz)', 45, 22);
   const left=64, right=605, plotH=108;
   for (const plot of plots) {
@@ -396,22 +396,22 @@ function drawComparisons() {
       }
     }
   }
-  comparisons.forEach((chant,i)=>{
-    const x=chartMode==='trajectory' ? 65+i*178 : 86+i*165;
-    g.fillStyle=chant.color;
-    g.fillRect(x,375+35,9,9);
-    g.fillStyle='#3b4447';
-    g.font='10px';
-    g.fillText(chant.name,x+13,383+35);
-  });
+  // comparisons.forEach((chant,i)=>{
+  //   const x=chartMode==='trajectory' ? 65+i*178 : 86+i*165;
+  //   g.fillStyle=chant.color;
+  //   g.fillRect(x,375+35,9,9);
+  //   g.fillStyle='#3b4447';
+  //   g.font='10px';
+  //   g.fillText(chant.name,x+13,383+35);
+  // });
   if (readout) readout.textContent = comparisons.map(c=>`${c.name}: ${c.points.length} frames`).join(' · ');
 }
 
 
-export function initVowelExplorer() {
-  panel = document.getElementById('vowel-visualization');
 
-  <div id="classification-tooltip" style="
+function createExplorerHTML() {
+  return `
+    <div id="classification-tooltip" style="
     display:none;
     position:fixed;
     z-index:9999;
@@ -423,22 +423,7 @@ export function initVowelExplorer() {
     color:#333;
     max-width:260px;
     box-shadow:3px 3px 0 #2fff00;">
-  </div>
-
-  if (!panel) {
-    console.error('Vowel visualization container not found');
-    return;
-  }
-
-  vowelHome = panel.parentElement;
-
-  if (!panel) {
-    console.error('Vowel visualization container not found');
-    return;
-  }
-
-  panel.innerHTML = `
-
+    </div>
     <canvas width="${W}" height="${H}"></canvas>
 
     <div id="stacked-charts" style="display:none">
@@ -470,11 +455,7 @@ export function initVowelExplorer() {
 
       </div>
 
-      <div class="vowel-bottom">
-        <button id="sound-start">▶ Start sound</button>
-        <button id="sound-stop">■ Stop</button>
-        <span id="vowel-status">Ready</span>
-      </div>
+     
        <div class="vowel-bottom" id="chant-motion-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
          
 
@@ -497,6 +478,8 @@ export function initVowelExplorer() {
         </button>
 
         </div>
+      
+   
 
       <canvas data-view="variability" width="${W}" height="${H}"></canvas>
       <canvas data-view="classification" width="${W}" height="${H}"></canvas>
@@ -504,18 +487,48 @@ export function initVowelExplorer() {
     </div>
 
 
+     <div class="vowel-bottom" id="sound-controls">
+      <button id="sound-start">▶ Start sound</button>
+      <button id="sound-stop">■ Stop</button>
+      <span id="vowel-status">Ready</span>
+    </div>
+
     <div class="vowel-bottom" id="chant-chart-modes" style="display:none">
       <button data-chart="scatter">01 · RESONANCE SPACE</button>
       <button data-chart="trajectory">02 · MOVEMENT</button>
       <button data-chart="variability">03 · VARIABILITY</button>
     </div>
 
+    <br>
+    <br>
     <p class="vowel-note" id="explorer-note">
-      F2 increases to the left; F1 increases downward.
-      Sounds are blended recordings, not synthesized formants.
+      Vowels are generated from SoundGen. Sounds are blended recordings, not synthesized formants.
     </p>
 
-  `;
+  `;  
+  
+}
+
+
+export function initVowelExplorer() {
+  panel = document.getElementById('vowel-visualization');
+
+  
+
+  if (!panel) {
+    console.error('Vowel visualization container not found');
+    return;
+  }
+
+  vowelHome = panel.parentElement;
+
+  if (!panel) {
+    console.error('Vowel visualization container not found');
+    return;
+  }
+
+  panel.innerHTML = createExplorerHTML();
+  
   canvas = panel.querySelector('canvas');
   g = canvas.getContext('2d');
 
