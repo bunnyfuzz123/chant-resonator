@@ -572,6 +572,7 @@ export function initVowelExplorer() {
     });
   });
 
+  initClassificationTooltip();
   loadComparisons();
 
   chantAudio = new Audio(CHANT);
