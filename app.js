@@ -270,7 +270,7 @@ const loader = new GLTFLoader();
 
 loader.load(
 
-  'models/hairAndLarynx.glb',
+  'models/deranged_NewArtCityExport_withMotion.glb',
 
   (gltf) => {
 
@@ -320,7 +320,7 @@ loader.load(
     );
 
     // Set camera
-    camera.position.set(4, 0, 5);
+    camera.position.set(2, 0, 3);
 
     camera.lookAt(0, 0, 0);
 
@@ -335,7 +335,7 @@ loader.load(
         deformMesh.geometry = child.geometry.clone();
         deformMesh.geometry.computeBoundingBox();
         originalPositions = deformMesh.geometry.attributes.position.array.slice();
-        deformMesh.material = ivoryMaterial;
+        // deformMesh.material = ivoryMaterial;
       }
     });
     console.log('Vocal tract loaded successfully', deformMesh ? '(deformable mesh ready)' : '(no deformable mesh found)');
