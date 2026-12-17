@@ -270,7 +270,7 @@ const loader = new GLTFLoader();
 
 loader.load(
 
-  'models/deranged_NewArtCityExport_withMotion.glb',
+  'models/deranged_newTest.glb',
 
   (gltf) => {
 
@@ -330,7 +330,8 @@ loader.load(
     // The GLB contains two meshes: Material.001 (face/throat), blondie (hair).
     // Clone geometry so deformation is reversible and doesn't alter the source.
     model.traverse(child => {
-      if (child.isMesh && child.material?.name === 'Material.001') {
+      console.log('Child:', child.name, child.type);
+      if (child.isMesh && child.name === 'Curves002_1') {
         deformMesh = child;
         deformMesh.geometry = child.geometry.clone();
         deformMesh.geometry.computeBoundingBox();
@@ -518,7 +519,7 @@ function animate() {
 
   // Slow, continuous rotationlis
   if (modelGroup) {
-    modelGroup.rotation.y += delta * 0.0075;
+    modelGroup.rotation.y += delta * 0.0055;
   }
 
   const explorerAudio = getChantAudio();
